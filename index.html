@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -105,6 +104,14 @@ h2{font-size:20px;margin:0}
 }
 .call:hover{background:#edf5ef;color:#39754a}
 .call svg{width:18px;height:18px;display:block}
+
+.wa{
+ background:transparent;color:#666;padding:0;width:29px;height:29px;min-width:29px;
+ display:inline-flex;align-items:center;justify-content:center;border-radius:6px;
+ text-decoration:none
+}
+.wa:hover{background:#edf5ef;color:#25a244}
+.wa svg{width:18px;height:18px;display:block}
 
 .status{font-size:11px;padding:6px 7px;white-space:nowrap;border-radius:5px}
 .none{background:#f7eeee;color:#9b4545}
@@ -252,7 +259,7 @@ h2{font-size:20px;margin:0}
  .status{font-size:10px;padding:5px}
  .star{width:23px;min-width:23px;height:23px}
  .edit-name-btn{width:23px;min-width:23px;height:22px}
- .eye,.arrow,.del,.call{width:27px;min-width:27px}
+ .eye,.arrow,.del,.call,.wa{width:27px;min-width:27px}
  .group-tab-wrap{gap:8px;padding:4px 8px}
  .group-tab-wrap .tab{padding:7px 6px;font-size:13px}
  .add-person-circle{width:29px;height:29px;min-width:29px}
@@ -766,6 +773,7 @@ function render(){
     ${statusButton(p.id,p.status,false)}
     <button class="arrow" onclick="toggleChildren('${p.id}')" title="عرض الأسماء التابعة">${arrowIcon(expanded[p.id])}</button>
     ${callButton(p.id,p.phone,false)}
+    ${waButton(p.id,p.phone)}
     ${eyeButton(p.id)}
     <button class="del" onclick="askDeletePerson('${p.id}')">×</button>
    </div>
@@ -798,6 +806,7 @@ function render(){
 
        ${statusButton(c.id,c.status,true)}
        ${callButton(c.id,c.phone,true)}
+       ${waButton(c.id,c.phone)}
        ${eyeButton(c.id)}
        <button class="del" onclick="askDeleteChild('${c.id}')">×</button>
       </div>
@@ -978,6 +987,31 @@ function callButton(id,phone,isChild=false){
     C10.8 15.9 8.1 13.2 7 10.2
     L9.1 8.1L7.2 3.5Z"
     stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+   </svg>
+  </a>
+ `;
+}
+
+/* واتساب: تحويل الرقم للصيغة الدولية (السعودية افتراضيًا) */
+function waNumber(phone){
+ let n=String(phone||"").replace(/[^0-9]/g,"");
+ if(!n)return "";
+ if(n.startsWith("00"))n=n.slice(2);
+ else if(n.startsWith("05")&&n.length===10)n="966"+n.slice(1);
+ else if(n.startsWith("5")&&n.length===9)n="966"+n;
+ return n;
+}
+
+function waButton(id,phone){
+ if(revealed[id]===false)return "";
+ const number=waNumber(phone);
+ if(!number)return "";
+ return `
+  <a class="wa" href="https://wa.me/${number}" target="_blank" rel="noopener"
+   title="واتساب" aria-label="واتساب">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 21l1.65-4.8A8.5 8.5 0 1 1 8 19.4L3 21z"/>
+    <path d="M9 9.2c.3 2.3 2.5 4.7 5 5.6l1.1-1.1a.6.6 0 0 1 .6-.15l1.3.45a.6.6 0 0 1 .4.6v.9a1 1 0 0 1-1.1 1C11.8 16.2 8 12.4 7.6 8.6a1 1 0 0 1 1-1.1h.9a.6.6 0 0 1 .6.4l.45 1.3a.6.6 0 0 1-.15.6L9 9.2z"/>
    </svg>
   </a>
  `;
